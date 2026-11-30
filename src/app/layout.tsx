@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import Script from "next/script";
+import { Suspense } from "react";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Preloader } from "@/components/Preloader";
+import { MetaPixelRouteTracker } from "@/components/MetaPixelRouteTracker";
 
 const META_PIXEL_ID = "1456640499993824";
 
@@ -55,6 +57,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
       </head>
       <body className="bg-bg text-white antialiased">
+        <Suspense fallback={null}>
+          <MetaPixelRouteTracker />
+        </Suspense>
         <Preloader />
         <Header />
         <main>{children}</main>
