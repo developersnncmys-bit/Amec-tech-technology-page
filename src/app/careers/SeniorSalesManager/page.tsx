@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { gsap, ScrollTrigger, useIsomorphicLayoutEffect } from "@/lib/gsap";
 import { Footer } from "@/components/Footer";
 
@@ -287,9 +288,10 @@ function Hero() {
 // Job Details — light background, 2-column (meta + application form)
 // ---------------------------------------------------------------------------
 
-type SubmitState = "idle" | "submitting" | "success" | "error";
+type SubmitState = "idle" | "submitting" | "error";
 
 function JobDetails() {
+  const router = useRouter();
   const sectionRef = useRef<HTMLElement | null>(null);
   const descRef = useRef<HTMLDivElement | null>(null);
   const [descOpen, setDescOpen] = useState(false);
@@ -544,10 +546,9 @@ function JobDetails() {
         return;
       }
 
-      setSubmitState("success");
-      setSubmitMessage("Thanks — your application has been sent.");
       form.reset();
       setFileName("");
+      router.push("/careers/thank-you");
     } catch {
       setSubmitState("error");
       setSubmitMessage("Network error. Please try again.");
@@ -612,14 +613,6 @@ function JobDetails() {
               column spanning both rows; on mobile sits between meta and the
               dropdown (order-2). */}
           <div data-form-card className="order-1 h-fit rounded-2xl bg-[#111111] p-6 md:col-start-2 md:row-span-2 md:row-start-1 md:order-none md:p-8 md:sticky md:top-28 tablet:static tablet:order-1 tablet:col-start-auto tablet:row-start-auto tablet:row-span-1">
-            {submitState === "success" ? (
-              <SuccessCard
-                onSendAnother={() => {
-                  setSubmitState("idle");
-                  setSubmitMessage("");
-                }}
-              />
-            ) : (
             <form onSubmit={onSubmit} className="flex flex-col gap-5">
               <div data-form-field>
                 <label
@@ -729,7 +722,6 @@ function JobDetails() {
                 </p>
               ) : null}
             </form>
-            )}
           </div>
         </div>
       </div>
@@ -740,48 +732,6 @@ function JobDetails() {
 // ---------------------------------------------------------------------------
 // Pieces
 // ---------------------------------------------------------------------------
-
-function SuccessCard({ onSendAnother }: { onSendAnother: () => void }) {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex min-h-[360px] flex-col items-center justify-center gap-5 rounded-xl bg-[#0a0a0a] px-6 py-10 text-center md:min-h-[460px] md:px-10 md:py-14"
-    >
-      <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-black md:h-20 md:w-20">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-7 w-7 md:h-9 md:w-9"
-          aria-hidden
-        >
-          <path d="m5 12 5 5L20 7" />
-        </svg>
-      </span>
-
-      <div className="space-y-2">
-        <h3 className="font-display text-lg font-semibold text-white md:text-xl">
-          Thanks your application has been sent.
-        </h3>
-        <p className="text-sm leading-relaxed text-white/70 md:text-[15px]">
-          Our team will contact you soon.
-        </p>
-      </div>
-
-      <button
-        type="button"
-        onClick={onSendAnother}
-        className="mt-2 rounded-md border border-white/15 px-5 py-2 font-display text-xs font-medium text-white/80 transition hover:border-white/40 hover:bg-white/[0.04] hover:text-white md:text-sm"
-      >
-        Send another application
-      </button>
-    </div>
-  );
-}
 
 function Field({
   label,
